@@ -1,0 +1,42 @@
+services:
+  # Database Service
+  db:
+    image: postgres:15
+    container_name: interview_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: interview_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  # Backend Service
+  server:
+    build: ./server
+    container_name: interview_server
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgres://postgres:password@db:5432/interview_db?schema=public
+      PORT: 5000
+    env_file:
+      - ./server/.env
+    depends_on:
+      - db
+    restart: always
+
+  # Frontend Service
+  client:
+    build: ./client
+    container_name: interview_client
+    ports:
+      - "80:80"
+    depends_on:
+      - server
+    restart: always
+
+volumes:
+  postgres_data:
